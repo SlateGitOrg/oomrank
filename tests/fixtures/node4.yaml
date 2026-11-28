@@ -1,0 +1,77 @@
+# node-4 at the moment of pressure: 14.76 GiB of pod working set on a 15 GiB allocatable node.
+# playback-api-3 has no memory request; the transcode wave is still ramping.
+node:
+  name: node-4
+  capacity: 16Gi
+  allocatable: 15Gi
+  system_usage: 512Mi
+  eviction_hard: ["memory.available<500Mi"]
+pods:
+  - name: playback-api-3
+    tier: api
+    intended_qos: Guaranteed
+    usage: 1900Mi
+    p99: 1950Mi
+    containers:
+      - name: api
+        resources:
+          requests: {cpu: 500m}
+  - name: playback-api-8
+    tier: api
+    intended_qos: Guaranteed
+    usage: 850Mi
+    containers:
+      - name: api
+        resources:
+          requests: {cpu: "1", memory: 1Gi}
+          limits: {cpu: "1", memory: 1Gi}
+  - name: session-cache-13
+    tier: cache
+    usage: 900Mi
+    containers:
+      - {name: cache, resources: {requests: {cpu: 250m, memory: 512Mi}}}
+  - name: session-cache-14
+    tier: cache
+    usage: 900Mi
+    containers:
+      - {name: cache, resources: {requests: {cpu: 250m, memory: 512Mi}}}
+  - name: session-cache-15
+    tier: cache
+    usage: 900Mi
+    containers:
+      - {name: cache, resources: {requests: {cpu: 250m, memory: 512Mi}}}
+  - name: session-cache-16
+    tier: cache
+    usage: 900Mi
+    containers:
+      - {name: cache, resources: {requests: {cpu: 250m, memory: 512Mi}}}
+  - name: transcode-16
+    tier: batch
+    usage: 1740Mi
+    containers:
+      - {name: ffmpeg, resources: {requests: {cpu: "1", memory: 256Mi}}}
+  - name: transcode-17
+    tier: batch
+    usage: 1740Mi
+    containers:
+      - {name: ffmpeg, resources: {requests: {cpu: "1", memory: 256Mi}}}
+  - name: transcode-18
+    tier: batch
+    usage: 1740Mi
+    containers:
+      - {name: ffmpeg, resources: {requests: {cpu: "1", memory: 256Mi}}}
+  - name: transcode-19
+    tier: batch
+    usage: 1740Mi
+    containers:
+      - {name: ffmpeg, resources: {requests: {cpu: "1", memory: 256Mi}}}
+  - name: transcode-20
+    tier: batch
+    usage: 1740Mi
+    containers:
+      - {name: ffmpeg, resources: {requests: {cpu: "1", memory: 256Mi}}}
+  - name: log-shipper-4
+    tier: agent
+    usage: 64Mi
+    containers:
+      - name: shipper

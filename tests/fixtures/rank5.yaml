@@ -1,0 +1,46 @@
+# Hand-written kubelet order, derived from the three keys in turn:
+#   1 usage above request  2 lower priority first  3 larger (usage - request) first
+#   low-big      prio 0     over by 1792Mi   -> exceeds, first of the priority-0 group
+#   low-small    prio 0     over by 256Mi    -> exceeds
+#   high-big     prio 1000  over by 2560Mi   -> exceeds, but higher priority than the two above
+#   below        prio 0     under request    -> does not exceed
+#   guaranteed   prio 1000  under request    -> does not exceed
+node:
+  name: rank-node
+  capacity: 16Gi
+  allocatable: 15Gi
+expect_order: [low-big, low-small, high-big, below, guaranteed]
+pods:
+  - name: guaranteed
+    priority: 1000
+    usage: 800Mi
+    containers:
+      - name: app
+        resources:
+          requests: {cpu: "1", memory: 1Gi}
+          limits: {cpu: "1", memory: 1Gi}
+  - name: high-big
+    priority: 1000
+    usage: 3Gi
+    containers:
+      - name: app
+        resources:
+          requests: {memory: 512Mi}
+  - name: below
+    usage: 600Mi
+    containers:
+      - name: app
+        resources:
+          requests: {memory: 1Gi}
+  - name: low-small
+    usage: 512Mi
+    containers:
+      - name: app
+        resources:
+          requests: {memory: 256Mi}
+  - name: low-big
+    usage: 2Gi
+    containers:
+      - name: app
+        resources:
+          requests: {memory: 256Mi}

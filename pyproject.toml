@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oomrank"
+version = "0.1.0"
+description = "Predicts which pods die first under node memory pressure: kubelet eviction ranking, oom_score_adj and the kernel OOM killer, replayed on working-set traces."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "oomrank contributors" }]
+requires-python = ">=3.12"
+dependencies = ["PyYAML>=6.0"]
+keywords = ["kubernetes", "oom-killer", "eviction", "qos", "sre"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+oomrank = "oomrank.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oomrank"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["oomrank", "helpers"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error"]
+addopts = "--basetemp=.tmp/pytest"

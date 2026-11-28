@@ -1,0 +1,44 @@
+# Six pods covering each QoS rule. `expect` is the hand-derived class.
+pods:
+  - name: guaranteed-explicit
+    expect: Guaranteed
+    containers:
+      - name: app
+        resources:
+          requests: {cpu: 500m, memory: 256Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+  - name: guaranteed-defaulted
+    expect: Guaranteed
+    containers:
+      - name: app
+        resources:
+          limits: {cpu: "1", memory: 1Gi}
+  - name: init-breaks-guaranteed
+    expect: Burstable
+    containers:
+      - name: app
+        resources:
+          requests: {cpu: 500m, memory: 256Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+    init_containers:
+      - name: migrate
+        resources:
+          requests: {cpu: 100m, memory: 64Mi}
+  - name: burstable-request-only
+    expect: Burstable
+    containers:
+      - name: app
+        resources:
+          requests: {memory: 128Mi}
+  - name: burstable-mismatch
+    expect: Burstable
+    containers:
+      - name: app
+        resources:
+          requests: {cpu: 250m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+  - name: best-effort
+    expect: BestEffort
+    containers:
+      - name: app
+      - name: sidecar
